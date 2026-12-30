@@ -16,8 +16,37 @@ interface BeginnerLesson {
   videoUrl?: string;
 }
 
+interface PlanItem {
+  name: string;
+  price: string;
+  oldPrice: string;
+  period: string;
+}
+
 const LESSON_1_URL =
   "https://pub-88db1ad55fc24b76aeb365a42bb9ba8b.r2.dev/km_20261228_1080p_30f_20261229_031011.mp4";
+
+const BG_IMAGES = [
+  "/bg-5.jpg",
+  "/bg-2.jpg",
+  "/bg-1.jpg",
+  "/bg-4.jpg",
+  "/bg-3.jpg",
+];
+
+const PLAN_3_MONTHS: PlanItem = {
+  name: "3 Сарын гишүүнчлэлийн эрх",
+  price: "49,900₮",
+  oldPrice: "79,900₮",
+  period: "3 сар",
+};
+
+const PLAN_1_YEAR: PlanItem = {
+  name: "1 Жилийн гишүүнчлэлийн эрх",
+  price: "149,900₮",
+  oldPrice: "239,900₮",
+  period: "1 жил",
+};
 
 export default function HomePage() {
   const [hasActiveSub, setHasActiveSub] = useState(false);
@@ -38,12 +67,7 @@ export default function HomePage() {
     });
   }, []);
 
-  const [selectedPlan, setSelectedPlan] = useState<{
-    name: string;
-    price: string;
-    oldPrice: string;
-    period: string;
-  } | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<PlanItem | null>(null);
 
   const [videoModal, setVideoModal] = useState<{
     badge: string;
@@ -52,22 +76,14 @@ export default function HomePage() {
   } | null>(null);
 
   const [activeCategory, setActiveCategory] = useState("Бүгд");
-
-  const bgImages = [
-    "/bg-5.jpg",
-    "/bg-2.jpg",
-    "/bg-1.jpg",
-    "/bg-4.jpg",
-    "/bg-3.jpg",
-  ];
   const [bgIndex, setBgIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setBgIndex((prev) => (prev + 1) % bgImages.length);
+      setBgIndex((prev) => (prev + 1) % BG_IMAGES.length);
     }, 7500);
     return () => clearInterval(timer);
-  }, [bgImages.length]);
+  }, []);
 
   const beginnerLessons: BeginnerLesson[] = [
     {
@@ -250,10 +266,8 @@ export default function HomePage() {
     }
 
     setSelectedPlan({
+      ...PLAN_3_MONTHS,
       name: "3 Сарын гишүүнчлэлийн эрх (2–10-р хичээл нээгдэнэ)",
-      price: "49,900₮",
-      oldPrice: "79,900₮",
-      period: "3 сар",
     });
   };
 
@@ -289,18 +303,19 @@ export default function HomePage() {
               Видео хичээл
             </a>
             <a href="#pricing" className="hover:text-amber-400 transition">
-              Багц & Хямдрал
+              Багц &amp; Хямдрал
             </a>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <AuthNavButton />
-            <a
-              href="#pricing"
-              className="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => setSelectedPlan(PLAN_3_MONTHS)}
+              className="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition whitespace-nowrap cursor-pointer"
             >
               Хямдралтай эрх авах
-            </a>
+            </button>
           </div>
         </div>
       </header>
@@ -308,7 +323,7 @@ export default function HomePage() {
       {/* Нүүр хэсэг */}
       <section className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {bgImages.map((src, idx) => (
+          {BG_IMAGES.map((src, idx) => (
             <div
               key={src}
               className={`absolute inset-0 w-full h-full bg-cover bg-center animate-slow-studio studio-media-tone transition-opacity duration-[2000ms] ease-in-out ${
@@ -346,12 +361,13 @@ export default function HomePage() {
                 >
                   Үнэгүй хичээлээр эхлэх
                 </a>
-                <a
-                  href="#pricing"
-                  className="w-full sm:w-auto text-center bg-[#181818]/90 hover:bg-[#222222] border border-white/15 text-white font-semibold px-6 py-3 rounded-xl text-sm transition"
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan(PLAN_3_MONTHS)}
+                  className="w-full sm:w-auto text-center bg-[#181818]/90 hover:bg-[#222222] border border-white/15 text-white font-semibold px-6 py-3 rounded-xl text-sm transition cursor-pointer"
                 >
                   Хямдралтай багц харах
-                </a>
+                </button>
               </div>
 
               <div className="mt-7 pt-5 border-t border-white/10 grid grid-cols-3 gap-2.5 sm:gap-3 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
@@ -388,14 +404,15 @@ export default function HomePage() {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-300">
                   Танилцуулга &amp; эхлэл
                 </span>
-                <a
-                  href="#pricing"
-                  className="inline-flex items-center gap-2 -rotate-1 hover:rotate-0 transition bg-amber-400 text-stone-950 rounded-lg px-3 py-1.5 shadow-md text-[11px] font-extrabold"
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan(PLAN_1_YEAR)}
+                  className="inline-flex items-center gap-2 -rotate-1 hover:rotate-0 transition bg-amber-400 text-stone-950 rounded-lg px-3 py-1.5 shadow-md text-[11px] font-extrabold cursor-pointer"
                 >
                   <span>3 сар 49,900₮</span>
                   <span className="opacity-50">•</span>
                   <span>1 жил 149,900₮</span>
-                </a>
+                </button>
               </div>
 
               <IntroVideoCard
@@ -424,12 +441,13 @@ export default function HomePage() {
               1-р хичээл (Аккордын суурь) үнэгүй нээлттэй. 2–10-р хичээлийг үзэхийн тулд гишүүнчлэлийн эрх идэвхжүүлнэ.
             </p>
           </div>
-          <a
-            href="#pricing"
-            className="text-xs sm:text-sm font-bold text-amber-400 hover:text-amber-300 whitespace-nowrap"
+          <button
+            type="button"
+            onClick={() => setSelectedPlan(PLAN_3_MONTHS)}
+            className="text-xs sm:text-sm font-bold text-amber-400 hover:text-amber-300 whitespace-nowrap cursor-pointer"
           >
             Бүх 10 хичээлийн эрх авах →
-          </a>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -529,7 +547,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-8">
             <span className="text-amber-400 text-xs font-bold uppercase tracking-widest">
-              Видео гарын авлага & Зөвлөмж
+              Видео гарын авлага &amp; Зөвлөмж
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold text-white mt-1">
               Гитар сонгох, хямд авах ба арчлах видео зөвлөмжүүд
@@ -620,6 +638,7 @@ export default function HomePage() {
               (cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setActiveCategory(cat)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer ${
                     activeCategory === cat
@@ -696,7 +715,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-8">
             <span className="text-amber-400 text-xs font-bold uppercase tracking-widest">
-              Bless Студи & Танхим
+              Bless Студи &amp; Танхим
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
               Сургалтын төвийн орчин
@@ -787,14 +806,8 @@ export default function HomePage() {
             </div>
 
             <button
-              onClick={() =>
-                setSelectedPlan({
-                  name: "3 Сарын гишүүнчлэлийн эрх",
-                  price: "49,900₮",
-                  oldPrice: "79,900₮",
-                  period: "3 сар",
-                })
-              }
+              type="button"
+              onClick={() => setSelectedPlan(PLAN_3_MONTHS)}
               className="mt-8 w-full bg-[#242424] hover:bg-[#2e2e2e] border border-white/10 text-white font-bold py-3.5 rounded-xl transition cursor-pointer"
             >
               3 сарын эрх авах • 49,900₮
@@ -802,14 +815,16 @@ export default function HomePage() {
           </div>
 
           {/* 1 жилийн эрх */}
-          <div className="bg-[#191919] border-2 border-amber-400 rounded-2xl p-7 sm:p-8 flex flex-col justify-between shadow-2xl shadow-amber-500/10">
+          <div className="bg-[#1b1812] border border-amber-400/50 rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="inline-block bg-amber-500 text-stone-950 text-xs font-extrabold px-3 py-1 rounded-md mb-3">
-                ХАМГИЙН АШИГТАЙ • 50,000₮ ХЯМДРАЛТАЙ
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xl font-bold text-white">1 Жилийн эрх</h3>
+                <span className="text-xs font-bold bg-amber-500 text-stone-950 px-2.5 py-0.5 rounded-md">
+                  Хамгийн ашигтай
+                </span>
               </div>
-              <h3 className="text-xl font-bold text-white">1 Жилийн эрх</h3>
               <p className="text-stone-400 text-sm mt-1">
-                Бүтэн жилийн турш бүх видео хичээл болон шинэ нэмэгдэх зөвлөмжүүдийг үзэх эрх
+                365 хоногийн турш бүх хичээл, шинэ нэмэгдэх видеонуудад бүрэн нэвтрэх эрх
               </p>
 
               <div className="mt-6 flex items-baseline gap-2.5">
@@ -817,17 +832,17 @@ export default function HomePage() {
                   149,900₮
                 </span>
                 <span className="text-xs text-stone-500 line-through">
-                  199,900₮
+                  239,900₮
                 </span>
                 <span className="text-xs text-stone-400">/ 1 жил</span>
               </div>
 
               <ul className="mt-6 space-y-3 text-sm text-stone-300">
                 <li className="flex items-center gap-2.5">
-                  <span className="text-amber-400">✓</span> Анхан шатны 10 хичээл бүрэн нээгдэнэ
+                  <span className="text-amber-400">✓</span> Анхан, дунд шат болон Fingerstyle хичээлүүд
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="text-amber-400">✓</span> Дууны аккорд, таб ба шинэ хичээлүүд
+                  <span className="text-amber-400">✓</span> Шинэ нэмэгдэх бүх видео хичээл
                 </li>
                 <li className="flex items-center gap-2.5">
                   <span className="text-amber-400">✓</span> Утас болон компьютерээс үзэх
@@ -836,14 +851,8 @@ export default function HomePage() {
             </div>
 
             <button
-              onClick={() =>
-                setSelectedPlan({
-                  name: "1 Жилийн гишүүнчлэлийн эрх",
-                  price: "149,900₮",
-                  oldPrice: "199,900₮",
-                  period: "1 жил",
-                })
-              }
+              type="button"
+              onClick={() => setSelectedPlan(PLAN_1_YEAR)}
               className="mt-8 w-full bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold py-3.5 rounded-xl transition cursor-pointer"
             >
               1 жилийн эрх авах • 149,900₮
@@ -851,41 +860,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Видео үзэх модал */}
-      {videoModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#161616] border border-white/15 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                  {videoModal.badge}
-                </div>
-                <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
-                  {videoModal.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setVideoModal(null)}
-                className="text-stone-400 hover:text-white text-xl leading-none px-2 cursor-pointer"
-                aria-label="Хаах"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="bg-black aspect-video">
-              <video
-                src={videoModal.src}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Төлбөрийн модал */}
       {selectedPlan && (
@@ -895,7 +869,47 @@ export default function HomePage() {
         />
       )}
 
-      {/* Үнэгүй туслах чат-бот */}
+      {/* Видео үзэх модал */}
+      {videoModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setVideoModal(null)}
+        >
+          <div
+            className="bg-[#181818] border border-white/15 rounded-2xl max-w-3xl w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
+              <div>
+                <div className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
+                  {videoModal.badge}
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
+                  {videoModal.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVideoModal(null)}
+                className="text-stone-400 hover:text-white text-xl leading-none px-2 py-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="aspect-video bg-black">
+              <video
+                src={videoModal.src}
+                controls
+                autoPlay
+                playsInline
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <SupportChatWidget />
     </div>
   );
