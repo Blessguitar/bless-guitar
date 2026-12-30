@@ -1,166 +1,163 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-type IntroVideoCardProps = {
+type QualityMode = "saver" | "auto" | "hd";
+
+interface IntroVideoCardProps {
   introVideoUrl: string;
+  saverVideoUrl?: string; // Хүсвэл 480p/720p тусдаа линк өгч болно
   lesson1VideoUrl: string;
-  introPosterUrl?: string;
-  lesson1PosterUrl?: string;
-};
+}
 
 export function IntroVideoCard({
   introVideoUrl,
+  saverVideoUrl,
   lesson1VideoUrl,
-  introPosterUrl,
-  lesson1PosterUrl,
 }: IntroVideoCardProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<"intro" | "lesson1">("intro");
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [volume, setVolume] = useState(0.8);
+  const [quality, setQuality] = useState<QualityMode>("auto");
 
-  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const activeSrc =
+    quality === "saver" && saverVideoUrl ? saverVideoUrl : introVideoUrl;
 
-  const openModal = (mode: "intro" | "lesson1") => {
-    if (previewVideoRef.current) {
-      previewVideoRef.current.muted = true;
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const currentTime = video.currentTime || 0;
+    const wasPlaying = !video.paused;
+
+    video.muted = isMuted;
+    video.src = activeSrc;
+    video.load();
+
+    const onLoaded = () => {
+      if (currentTime > 0 && currentTime < (video.duration || Infinity)) {
+        video.currentTime = currentTime;
+      }
+      if (wasPlaying || quality === "auto") {
+        video
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      }
+    };
+
+    video.addEventListener("loadedmetadata", onLoaded, { once: true });
+    return () => video.removeEventListener("loadedmetadata", onLoaded);
+  }, [activeSrc, quality]);
+
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      setIsPlaying(false);
     }
-    setIsMuted(true);
-    setModalMode(mode);
-    setIsModalOpen(true);
   };
 
   const toggleMute = () => {
-    const nextMuted = !isMuted;
+    const video = videoRef.current;
+    if (!video) return;
+
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
     setIsMuted(nextMuted);
-    if (previewVideoRef.current) {
-      previewVideoRef.current.muted = nextMuted;
-      if (!nextMuted) {
-        const nextVol = volume === 0 ? 0.8 : volume;
-        setVolume(nextVol);
-        previewVideoRef.current.volume = nextVol;
-      }
+
+    if (!nextMuted && video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
     }
   };
 
-  const handleVolumeChange = (nextVol: number) => {
-    setVolume(nextVol);
-    const shouldMute = nextVol === 0;
-    setIsMuted(shouldMute);
-    if (previewVideoRef.current) {
-      previewVideoRef.current.volume = nextVol;
-      previewVideoRef.current.muted = shouldMute;
-    }
+  const cycleQuality = () => {
+    setQuality((prev) =>
+      prev === "auto" ? "saver" : prev === "saver" ? "hd" : "auto"
+    );
   };
 
-  const activeUrl = modalMode === "intro" ? introVideoUrl : lesson1VideoUrl;
-  const activePoster =
-    modalMode === "intro" ? introPosterUrl : lesson1PosterUrl;
-  const activeTitle =
-    modalMode === "intro"
-      ? "Bless — Танилцуулга видео"
-      : "№1 Үнэгүй хичээл — Гитар хөглөх ба Анхны алхам";
+  const qualityLabel =
+    quality === "saver"
+      ? "📉 Дүрслэл: Бага (Saver)"
+      : quality === "hd"
+        ? "✨ Дүрслэл: Өндөр (HD)"
+        : "⚡ Дүрслэл: Авто";
 
   return (
-    <>
-      <div className="rounded-2xl border border-amber-400/30 bg-[#141414] p-4 shadow-2xl">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="rounded-md bg-amber-500 px-2.5 py-1 text-xs font-bold text-black">
-            ТАНИЛЦУУЛГА ВИДЕО
-          </span>
-          <span className="text-xs text-neutral-400">R2 · MP4</span>
-        </div>
+    <div className="bg-[#181818] border border-white/10 rounded-2xl overflow-hidden shadow-xl">
+      <div
+        onClick={togglePlay}
+        className="relative aspect-video bg-black cursor-pointer group"
+      >
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          controls={false}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          className={`w-full h-full object-cover transition duration-300 ${
+            quality === "saver" && !saverVideoUrl
+              ? "blur-[0.6px] contrast-90 brightness-95"
+              : ""
+          }`}
+        />
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-          <video
-            ref={previewVideoRef}
-            src={introVideoUrl}
-            poster={introPosterUrl}
-            autoPlay
-            muted={isMuted}
-            loop
-            playsInline
-            preload="metadata"
-            className="h-full w-full object-cover"
-          />
-
-          <div className="absolute bottom-3 right-3 flex items-center gap-2 rounded-lg bg-black/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-            <button
-              type="button"
-              onClick={toggleMute}
-              className="hover:text-amber-400"
-            >
-              {isMuted ? "🔇 Дуу асаах" : "🔊 Дуутай"}
-            </button>
-
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={isMuted ? 0 : volume}
-              aria-label="Дууны түвшин"
-              onChange={(e) => handleVolumeChange(Number(e.target.value))}
-              className="h-1.5 w-20 cursor-pointer accent-amber-400"
-            />
+        {!isPlaying && (
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center transition group-hover:bg-black/30">
+            <div className="w-14 h-14 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center font-black text-lg shadow-lg">
+              ▶
+            </div>
           </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => openModal("intro")}
-            className="rounded-lg bg-amber-500 px-3.5 py-2 text-sm font-semibold text-black hover:bg-amber-400"
-          >
-            Дуутай үзэх
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openModal("lesson1")}
-            className="rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-sm font-medium text-white hover:border-amber-400"
-          >
-            №1 Үнэгүй хичээл
-          </button>
-        </div>
+        )}
       </div>
 
-      {isModalOpen && (
-        <div
-          onClick={() => setIsModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl rounded-2xl border border-neutral-800 bg-[#121212] p-4 text-white shadow-2xl"
+      <div className="p-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePlay}
+            className="text-xs font-bold bg-white/10 hover:bg-white/15 text-white px-3 py-2 rounded-lg transition cursor-pointer"
           >
-            <div className="mb-3 flex items-center justify-between gap-4">
-              <h3 className="text-base font-semibold">{activeTitle}</h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-lg border border-neutral-700 px-3 py-1 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-white"
-              >
-                Хаах ✕
-              </button>
-            </div>
+            {isPlaying ? "⏸ Зогсоох" : "▶ Үзэх"}
+          </button>
 
-            <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
-              <video
-                key={activeUrl}
-                src={activeUrl}
-                poster={activePoster}
-                controls
-                autoPlay
-                playsInline
-                preload="metadata"
-                className="h-full w-full"
-              />
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="text-xs font-bold bg-white/10 hover:bg-white/15 text-stone-200 px-3 py-2 rounded-lg transition cursor-pointer"
+          >
+            {isMuted ? "🔇 Дуу асаах" : "🔊 Дуу хаах"}
+          </button>
+
+          <button
+            type="button"
+            onClick={cycleQuality}
+            className="text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 px-3 py-2 rounded-lg transition cursor-pointer"
+          >
+            {qualityLabel}
+          </button>
         </div>
-      )}
-    </>
+
+        <a
+          href={lesson1VideoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs font-bold text-amber-400 hover:text-amber-300"
+        >
+          1-р хичээл нээх →
+        </a>
+      </div>
+    </div>
   );
 }
